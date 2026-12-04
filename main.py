@@ -1,8 +1,30 @@
 from youtube_transcript_api import YouTubeTranscriptApi
+from yt_dlp import YoutubeDL
 import chromadb
 import ollama
 from urllib.parse import parse_qs, urlparse
 
+def get_video_metadata(url):
+
+    options = {
+        "quiet": True,
+        "skip_download": True
+    }
+
+    with YoutubeDL(options) as ydl:
+        info = ydl.extract_info(url, download=False)
+
+    metadata = {
+        "title": info.get("title"),
+        "channel": info.get("channel"),
+        "description": info.get("description"),
+        "duration": info.get("duration"),
+        "upload_date": info.get("upload_date"),
+        "thumbnail": info.get("thumbnail"),
+        "video_id": info.get("id")
+    }
+
+    return metadata
 
 # Configuration
 window = 60
@@ -136,6 +158,13 @@ collection = client.get_or_create_collection(
     }
 )
 
+    # collection2 = client.get_or_create_collection(
+    #     name="lecture_metadata"
+    #     metadata={
+    #         "hnsw:space": "cosine"
+    #     }
+    # )
+
 # Create embeddings and store
 
 documents = []
@@ -182,7 +211,7 @@ for i, chunk in enumerate(chunks):
         f"{video_id}_{i}"
     )
 
-
+lecture_metadata = get_video_metadata(video_url)
 
 collection.upsert(
     ids=ids,
@@ -245,6 +274,13 @@ while True:
             f"\n\n"
             f"[Timestamp: {timestamp} seconds]\n"
             f"{doc}"
+        )
+
+    for key, value in lecture_metadata.items():
+        
+        context += (
+            f"\n\n"
+            f"[{key}: {value}]"
         )
 
 
