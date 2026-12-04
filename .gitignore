@@ -1,0 +1,15 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Vector Database
+chroma_db/
+
+# Local Documents / Test Data
+chat.docx
+ingest.py
+
+# Python Cache & Environment Variables
+__pycache__/
+*.py[cod]
+.env
