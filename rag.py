@@ -1,12 +1,31 @@
-import embedding, vector_store, config
+import embedding, vector_store, config, keyword_search
 import ollama
+
+def rrf(*result_lists, k=60, top_n=config.N_RESULTS):
+    
+    scores = {}
+    lookup = {}
+
+    for ids, docs, metas in result_lists:
+        for rank, (chunk_id, doc, meta) in enumerate(zip(ids, docs, metas), start=1): #enumerate gives (index, item) pairs starting index from 1 in this case
+            scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (k + rank)
+            lookup[chunk_id] = (doc, meta)
+
+    top_ids = sorted(scores, key=scores.get, reverse=True)[:top_n]# .get returns score for the id."sort the ids according to their corresponding score in decsending order"
+
+    fused_docs = [lookup[cid][0] for cid in top_ids]
+    fused_metas = [lookup[cid][1] for cid in top_ids]
+    return fused_docs, fused_metas
+
 
 def answer_question(collection, question, video_id, lecture_metadata):
     
     question_embedding = embedding.embed(question)
-    retrieved_docs, retrieved_metadata = vector_store.search(collection, video_id, question_embedding)
+    semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, video_id, question_embedding)
 
-    # Create context for LLM
+    keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, video_id, question)
+
+    retrieved_docs, retrieved_metadata = rrf((semantic_ids,semantic_docs,semantic_metadata), (keyword_ids, keyword_docs, keyword_meta_data))
 
     context = ""
 

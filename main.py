@@ -16,10 +16,14 @@ def main():
 
     print(f"Fetched {len(snippets)} transcript snippets")
 
-    chunks = chunking.chunk_transcript(snippets, config.WINDOW, config.OVERLAP)
-    print(f"Created {len(chunks)} chunks")
+
     collection = vector_store.get_collection(config.CHROMA_PATH)
-    vector_store.store_chunks(video_id, chunks, collection)
+    if vector_store.has_video(collection, video_id):
+        print("Already indexed, skipping ingestion")
+    else:
+        chunks = chunking.chunk_transcript(snippets, config.WINDOW, config.OVERLAP)
+        print(f"Created {len(chunks)} chunks")
+        vector_store.store_chunks(video_id, chunks, collection)
 
 
     lecture_metadata = youtube.get_video_metadata(video_url)
@@ -30,9 +34,7 @@ def main():
 
         print("\n---------------------------")
 
-        question = input(
-            "Ask a question (q to quit): "
-        )
+        question = input("Ask a question (q to quit): ")
 
 
         if question.lower() == "q":
@@ -45,9 +47,7 @@ def main():
 
         print("\n====================")
         print("Answer:")
-        print(
-            answer
-        )
+        print(answer)
 
         # Show timestamps
 

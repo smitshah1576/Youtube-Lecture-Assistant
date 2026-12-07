@@ -5,3 +5,4 @@ LLM_MODEL = "llama3.2"
 CHROMA_PATH = "./chroma_db"
 COLLECTION_NAME = "youtube_transcripts"
 N_RESULTS = 4
+CANDIDATES = 20

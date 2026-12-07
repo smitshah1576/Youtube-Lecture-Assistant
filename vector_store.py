@@ -36,18 +36,12 @@ def store_chunks(video_id, chunks, collection):
 
     for i, chunk in enumerate(chunks):
 
-        print(
-            f"Embedding chunk {i+1}/{len(chunks)}"
-        )
+        print(f"Embedding chunk {i+1}/{len(chunks)}")
 
-        documents.append(
-            chunk["text"]
-        )
+        documents.append(chunk["text"])
 
 
-        embeddings.append(
-            embedding.embed(chunk["text"])
-        )
+        embeddings.append(embedding.embed(chunk["text"]))
 
 
         metadatas.append(
@@ -98,7 +92,7 @@ def store_chunks(video_id, chunks, collection):
 
     print("Stored in ChromaDB")
 
-def search(collection, video_id, question_embedding, n_results=config.N_RESULTS):
+def search(collection, video_id, question_embedding, n_results=config.CANDIDATES):
     # Retrieve chunks
     
     results = collection.query(
@@ -125,6 +119,9 @@ def search(collection, video_id, question_embedding, n_results=config.N_RESULTS)
 
     retrieved_docs = results["documents"][0]
     retrieved_metadata = results["metadatas"][0]
+    retrieved_ids = results["ids"][0]
 
-    return retrieved_docs, retrieved_metadata
+    return retrieved_docs, retrieved_metadata, retrieved_ids
 
+def has_video(collection, video_id):
+    return bool(collection.get(where={"video_id": video_id}, limit=1)["ids"])
