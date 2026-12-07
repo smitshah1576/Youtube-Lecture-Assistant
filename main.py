@@ -158,12 +158,12 @@ collection = client.get_or_create_collection(
     }
 )
 
-    # collection2 = client.get_or_create_collection(
-    #     name="lecture_metadata"
-    #     metadata={
-    #         "hnsw:space": "cosine"
-    #     }
-    # )
+# collection2 = client.get_or_create_collection(
+#     name="lecture_metadata"
+#     metadata={
+#         "hnsw:space": "cosine"
+#     }
+# )
 
 # Create embeddings and store
 
@@ -220,6 +220,31 @@ collection.upsert(
     metadatas=metadatas
 )
 
+# collection2.upsert(
+#     ids=[
+#         lecture_metadata["video_id"]
+#     ],
+
+#     documents=[
+#     f"""
+#     Title: {lecture_metadata["title"]}
+
+#     Channel: {lecture_metadata["channel"]}
+
+#     Description:
+#     {lecture_metadata["description"]}
+#     """
+#     ],
+
+#     metadatas=[
+#         {
+#             "duration": lecture_metadata["duration"],
+#             "upload_date": lecture_metadata["upload_date"],
+#             "url": lecture_metadata["url"]
+#         }
+#     ]
+# )
+
 
 print("Stored in ChromaDB")
 
@@ -247,14 +272,29 @@ while True:
 
     question_embedding = response["embeddings"][0]
 
+
     # Retrieve chunks
 
     results = collection.query(
         query_embeddings=[
             question_embedding
         ],
-        n_results=4
+        n_results=4,
+        where={
+            "video_id":video_id
+        }
     )
+
+    # for doc in results["documents"][0]:
+    #     print(doc)
+
+
+    # results2 = collection2.query(
+    #     query_embeddings=[
+    #         question_embedding
+    #     ],
+    #     n_results=3
+    # )
 
 
     retrieved_docs = results["documents"][0]
