@@ -6,3 +6,6 @@ CHROMA_PATH = "./chroma_db"
 COLLECTION_NAME = "youtube_transcripts"
 N_RESULTS = 4
 CANDIDATES = 20
+RERANK_MODEL = "ms-marco-MiniLM-L-12-v2"
+RERANK_CACHE = "./models"
+RERANK_CANDIDATES = 10

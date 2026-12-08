@@ -1,7 +1,7 @@
-import embedding, vector_store, config, keyword_search, filtering
+import embedding, vector_store, config, keyword_search, filtering, reranker
 import ollama
 
-def rrf(*result_lists, k=60, top_n=config.N_RESULTS):
+def rrf(*result_lists, k=60, top_n=config.RERANK_CANDIDATES):
     
     scores = {}
     lookup = {}
@@ -18,6 +18,30 @@ def rrf(*result_lists, k=60, top_n=config.N_RESULTS):
     return fused_docs, fused_metas
 
 
+
+def expand_with_neighbours(collection, video_id, metas, radius=1):
+    wanted = set()
+    for m in metas:
+        n = m["chunk_number"]
+        wanted.update(k for k in range(n - radius, n + radius + 1) if k >= 0)
+
+    data = collection.get(ids=[f"{video_id}_{k}" for k in wanted])  # missing ids are skipped
+    rows = sorted(zip(data["metadatas"], data["documents"]),
+                  key=lambda r: r[0]["chunk_number"])                # get() doesn't keep order
+
+    # Merge consecutive chunks into one passage so nothing is duplicated
+    passages = []
+    for meta, doc in rows:
+        if passages and meta["chunk_number"] == passages[-1]["last"] + 1:
+            p = passages[-1]
+            p["text"] += " " + doc
+            p["end"], p["last"] = meta["end"], meta["chunk_number"]
+        else:
+            passages.append({"text": doc, "start": meta["start"],
+                             "end": meta["end"], "last": meta["chunk_number"]})
+    return passages
+
+
 def answer_question(collection, question, video_id, lecture_metadata):
     
     question_embedding = embedding.embed(question)
@@ -27,21 +51,25 @@ def answer_question(collection, question, video_id, lecture_metadata):
     keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, where, question)
 
     if is_filtered and len(set(semantic_ids) | set(keyword_ids)) < config.N_RESULTS:
-        semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, video_id, question_embedding, {"video_id": video_id})
-        keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, video_id, question, {"video_id": video_id})
+        fallback = {"video_id": video_id}
+        semantic_docs, semantic_metadata, semantic_ids = vector_store.search(collection, fallback, question_embedding)
+        keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, fallback, question)
 
     retrieved_docs, retrieved_metadata = rrf((semantic_ids,semantic_docs,semantic_metadata), (keyword_ids, keyword_docs, keyword_meta_data))
 
+    #reranking
+    retrieved_docs, retrieved_metadata = reranker.rerank(question, retrieved_docs, retrieved_metadata)
+
+    #apply expansion with neighbour of the retrieved docs
+    passages = expand_with_neighbours(collection, video_id, retrieved_metadata) # still in accordance with chunk_no
+
     context = ""
 
-    for i, doc in enumerate(retrieved_docs):
-
-        timestamp = retrieved_metadata[i]["start"]
-
+    for p in passages:
         context += (
             f"\n\n"
-            f"[Timestamp: {timestamp} seconds]\n"
-            f"{doc}"
+            f"[Timestamp: {p['start']:.0f} to {p['end']:.0f} seconds]\n"
+            f"{p['text']}"
         )
 
     for key, value in lecture_metadata.items():
@@ -79,7 +107,8 @@ Question:
                 "role": "user",
                 "content": prompt
             }
-        ]
+        ],
+        options={"num_ctx": 8192}
     )
 
-    return answer["message"]["content"], retrieved_metadata
+    return answer["message"]["content"], passages

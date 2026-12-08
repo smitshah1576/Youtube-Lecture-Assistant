@@ -42,7 +42,7 @@ def main():
 
         # Embed question
 
-        answer, retrieved_metadata = rag.answer_question(collection, question, video_id, lecture_metadata)
+        answer, passages = rag.answer_question(collection, question, video_id, lecture_metadata)
 
 
         print("\n====================")
@@ -53,13 +53,8 @@ def main():
 
         print("\nRelevant timestamps:")
 
-        for chunk_meta in retrieved_metadata:
-
-            print(
-                "-",
-                chunk_meta["start"],
-                "seconds"
-            )
+        for i, chunk_meta in enumerate(passages,start=1):
+            print(f"{i}. {chunk_meta['start']:.0f}s - {chunk_meta['end']:.0f}s")
 
 if __name__ == "__main__":
     main()
