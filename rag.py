@@ -1,4 +1,4 @@
-import embedding, vector_store, config, keyword_search
+import embedding, vector_store, config, keyword_search, filtering
 import ollama
 
 def rrf(*result_lists, k=60, top_n=config.N_RESULTS):
@@ -21,9 +21,14 @@ def rrf(*result_lists, k=60, top_n=config.N_RESULTS):
 def answer_question(collection, question, video_id, lecture_metadata):
     
     question_embedding = embedding.embed(question)
-    semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, video_id, question_embedding)
+    where, is_filtered = filtering.build_where(video_id, question, lecture_metadata["duration"])
+    
+    semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, where, question_embedding)
+    keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, where, question)
 
-    keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, video_id, question)
+    if is_filtered and len(set(semantic_ids) | set(keyword_ids)) < config.N_RESULTS:
+        semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, video_id, question_embedding, {"video_id": video_id})
+        keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, video_id, question, {"video_id": video_id})
 
     retrieved_docs, retrieved_metadata = rrf((semantic_ids,semantic_docs,semantic_metadata), (keyword_ids, keyword_docs, keyword_meta_data))
 

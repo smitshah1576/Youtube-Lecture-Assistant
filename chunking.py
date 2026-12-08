@@ -26,7 +26,8 @@ def chunk_transcript(snipps, window, overlap):
         chunks.append(
             {
                 "text": text,
-                "start": start
+                "start": start,
+                "end": snipps[j-1].start + snipps[j-1].duration
             }
         )
 

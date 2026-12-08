@@ -9,9 +9,12 @@ def tokenize(text):
 
 
 # Build the BM25 index from tokenized passages
-def search(collection, video_id, question, n_results=config.CANDIDATES):
+def search(collection, where, question, n_results=config.CANDIDATES):
 
-    data = collection.get(where={"video_id":video_id})
+    data = collection.get(where=where)
+    if not data["documents"]:
+        return [], [], []
+
     tokenized_chunks = [tokenize(p) for p in data["documents"]]
     bm25 = BM25Okapi(tokenized_chunks) #to score each chunk against the question
 

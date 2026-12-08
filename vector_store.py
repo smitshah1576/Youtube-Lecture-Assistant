@@ -48,6 +48,7 @@ def store_chunks(video_id, chunks, collection):
             {
                 "video_id": video_id,
                 "start": chunk["start"],
+                "end": chunk["end"],
                 "chunk_number": i
             }
         )
@@ -92,7 +93,7 @@ def store_chunks(video_id, chunks, collection):
 
     print("Stored in ChromaDB")
 
-def search(collection, video_id, question_embedding, n_results=config.CANDIDATES):
+def search(collection, where, question_embedding, n_results=config.CANDIDATES):
     # Retrieve chunks
     
     results = collection.query(
@@ -100,9 +101,8 @@ def search(collection, video_id, question_embedding, n_results=config.CANDIDATES
             question_embedding
         ],
         n_results=n_results,
-        where={
-            "video_id":video_id
-        }
+        where=where
+    
     )
 
     # for doc in results["documents"][0]:

@@ -76,7 +76,6 @@ def get_video_metadata(url):
         "description": info.get("description"),
         "duration": info.get("duration"),
         "upload_date": info.get("upload_date"),
-        "thumbnail": info.get("thumbnail"),
         "video_id": info.get("id")
     }
 
