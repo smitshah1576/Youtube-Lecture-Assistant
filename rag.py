@@ -41,11 +41,9 @@ def expand_with_neighbours(collection, video_id, metas, radius=1):
                              "end": meta["end"], "last": meta["chunk_number"]})
     return passages
 
-
-def answer_question(collection, question, video_id, lecture_metadata):
-    
+def retrieve(collection, question, video_id, duration):
     question_embedding = embedding.embed(question)
-    where, is_filtered = filtering.build_where(video_id, question, lecture_metadata["duration"])
+    where, is_filtered = filtering.build_where(video_id, question, duration)
     
     semantic_docs,semantic_metadata, semantic_ids = vector_store.search(collection, where, question_embedding)
     keyword_docs, keyword_meta_data, keyword_ids = keyword_search.search(collection, where, question)
@@ -59,9 +57,16 @@ def answer_question(collection, question, video_id, lecture_metadata):
 
     #reranking
     retrieved_docs, retrieved_metadata = reranker.rerank(question, retrieved_docs, retrieved_metadata)
+    return retrieved_docs, retrieved_metadata
+
+
+def answer_question(collection, question, video_id, lecture_metadata):
 
     #apply expansion with neighbour of the retrieved docs
+    
+    retrieved_docs, retrieved_metadata = retrieve(collection, question, video_id, lecture_metadata["duration"])
     passages = expand_with_neighbours(collection, video_id, retrieved_metadata) # still in accordance with chunk_no
+    
 
     context = ""
 

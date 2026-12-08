@@ -1,15 +1,13 @@
 import chromadb
 import config, embedding
 
-def get_collection(path=config.CHROMA_PATH):
+def get_collection(path=config.CHROMA_PATH, name=config.COLLECTION_NAME):
 
-    client = chromadb.PersistentClient(
-        path=path
-    )
+    client = chromadb.PersistentClient(path=path)
 
 
     return client.get_or_create_collection(
-        name=config.COLLECTION_NAME,
+        name=name,
         metadata={
             "hnsw:space": "cosine"
         }

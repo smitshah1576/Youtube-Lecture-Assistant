@@ -5,6 +5,8 @@ venv/
 # Vector Database
 chroma_db/
 models/
+eval/eval_db/
+eval/transcripts/
 
 # Local Documents / Test Data
 chat.docx

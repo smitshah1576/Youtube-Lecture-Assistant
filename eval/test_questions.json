@@ -1,0 +1,41 @@
+[
+  {"id": "q1", "video_id": "eQZO-MPpbJg", "type": "factual",
+   "question": "How many hours a week did the speaker work on Wall Street?",
+   "answer_start": 277, "answer_end": 298},
+
+  {"id": "q2", "video_id": "eQZO-MPpbJg", "type": "factual",
+   "question": "How many years has Olivia been married to Jim?",
+   "answer_start": 1095, "answer_end": 1119},
+
+  {"id": "q3", "video_id": "eQZO-MPpbJg", "type": "definition",
+   "question": "What is metacognition and what are some ways to build it?",
+   "answer_start": 530, "answer_end": 565},
+
+  {"id": "q4", "video_id": "eQZO-MPpbJg", "type": "conceptual",
+   "question": "Why do people get stuck on a plateau instead of moving on to the next peak in life?",
+   "answer_start": 1160, "answer_end": 1240},
+
+  {"id": "q5", "video_id": "eQZO-MPpbJg", "type": "conceptual",
+   "question": "What is the difference between the internal game and the external game?",
+   "answer_start": 450, "answer_end": 513},
+
+  {"id": "q6", "video_id": "eQZO-MPpbJg", "type": "paraphrase",
+   "question": "How can a mentor tell which option a student truly wants just by listening to them describe each choice?",
+   "answer_start": 1355, "answer_end": 1420},
+
+  {"id": "q7", "video_id": "eQZO-MPpbJg", "type": "keyword",
+   "question": "What quote from Rumi does the speaker share?",
+   "answer_start": 1442, "answer_end": 1463},
+
+  {"id": "q8", "video_id": "eQZO-MPpbJg", "type": "time",
+   "question": "What story does the speaker tell in the first 3 minutes?",
+   "answer_start": 44, "answer_end": 170},
+
+  {"id": "q9", "video_id": "eQZO-MPpbJg", "type": "time",
+   "question": "What is the speaker talking about around 12:30?",
+   "answer_start": 728, "answer_end": 792},
+
+  {"id": "q10", "video_id": "eQZO-MPpbJg", "type": "time",
+   "question": "What are the final takeaways at the end of the lecture?",
+   "answer_start": 1958, "answer_end": 2003}
+]
